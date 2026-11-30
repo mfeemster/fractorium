@@ -1,7 +1,11 @@
 26.26.10.1 11/22/2026
 --User changes
  -Add a menu item and toolbar button for copying the current image to the clipboard.
+ -Make the loading and saving stylesheet dialogs point to the .config location they are actually stored in on linux.
 
+--Bug fixes
+ -Fix OpenCL code generation bug for DepthSine2 in flam3 compat mode.
+ 
 --Code changes
  -Migrate to Qt 6.11.2.
  -Change various internal names that were colliding with Qt on modern versions of Qt.

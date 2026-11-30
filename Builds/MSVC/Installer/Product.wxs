@@ -12,7 +12,8 @@
 	<!--
 	Change this for every release.
 	-->
-	<?define ProductCode="{ef654ef9-588e-456c-bc71-81de5d1f70b4}"?>
+    
+    <?define ProductCode="{61c2f78b-5a8f-4f30-b252-1818da5d522f}"?>
 
 	<Package Name="$(var.ProductName)" Language="1033" Version="$(var.ProductVersion)" Manufacturer="$(var.Manufacturer)" UpgradeCode="$(var.UpgradeCode)" InstallerVersion="400" Scope="perMachine" ProductCode="$(var.ProductCode)">
 		<SummaryInformation Keywords="Installer" Description="$(var.Manufacturer)" Manufacturer="$(var.Manufacturer)" />
@@ -271,7 +272,7 @@
 			</Component>
 
 			<Component Id="VersionHistory.txt" Guid="8b031217-9e7d-4700-9ab8-2593a4e002b6">
-				<File Id="VersionHistory.txt" Source="$(var.SolutionDir)..\..\..\Data\Version History.txt" KeyPath="yes" Checksum="yes" ReadOnly="yes" />
+				<File Id="VersionHistory.txt" Source="$(var.SolutionDir)..\..\..\Docs\Version History.txt" KeyPath="yes" Checksum="yes" ReadOnly="yes" />
 			</Component>
 			
 			<Component Id="Qt6Core.dll" Guid="0198dd4b-9bbb-4ea2-86e3-6ea0f4f6ac51">
