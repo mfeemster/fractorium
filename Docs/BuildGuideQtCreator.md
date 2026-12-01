@@ -92,7 +92,7 @@ This will download and build `glm libopenexr libpng libxml zlib`. You will have 
 
 ## Building with Qt Creator or Visual Studio
 
-### Begin build with Qt Creator
+### Build with Qt Creator
 
 Open the Qt Project `fractorium/main.pro` using Qt Creator with the default config of *Desktop Qt [version] MSVC2022 64bit*.
 Make sure *Shadow build* in *Edit build configuration* for both *Debug* and *Release* is unchecked.
@@ -107,7 +107,7 @@ Ensure all projects are in the *Release* configuration and build main.pro.
 
 The outputs will be placed in `fractorium/Bin/release` several minutes later if no error occurs.
 
-### Begin build with Visual Studio
+### Build with Visual Studio
 
 #### Visual Studio Qt Addon
 
