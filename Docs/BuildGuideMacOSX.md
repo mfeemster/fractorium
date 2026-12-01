@@ -2,7 +2,7 @@
 
 Install Xcode from the App Store
 
-Install Qt 6.11.2
+Install Qt 6.11.2 or greater
 
 Install [homebrew](http://brew.sh/).
 
@@ -40,8 +40,8 @@ Or open main.pro in Qt Creator, select release and build all.
 Creating the app bundle:
 
 ```
-cd archive
-./build.sh
+cd dist/scripts
+./build_mac.sh
 ```
 
 Running the binary from the release folder:
