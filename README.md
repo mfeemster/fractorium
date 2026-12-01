@@ -1,51 +1,56 @@
 Fractorium
 ==========
 
-A Qt-based fractal flame editor which uses a C++ re-write of the flam3 algorithm
-named Ember and a GPU capable version named EmberCL which implements a portion
-of the cuburn algorithm in OpenCL.
+A free Qt-based GPU-accelerated editor for creating images and animations using the fractal flames algorithm.
 
 # Installing
 
 ## Windows
 
-Download: [Fractorium_25.25.12.1.msi](https://drive.google.com/file/d/1LZHAR2j5I09qf_tBBBb_sxD0uVR_UEwo/view?usp=sharing)
+- Download: [Fractorium_26.26.10.1.msi](https://drive.google.com/file/d/1n7Y-6KhFkwdz-KiffjtSVkg-swiEovbA/view?usp=drive_link)
 
 ## Mac
 
-Download: [Fractorium_25.25.12.1.dmg](https://drive.google.com/file/d/1LcqFFiDwgjKOrNtf9Ce8l7fLn5xlVRzm/view?usp=sharing)
+- Download: [Fractorium_26.26.10.1.dmg](https://drive.google.com/file/d/1byG5_XSTiNSIk3Q_kcP4o6N9eo8HrU7S/view?usp=drive_link)
 
 ## Linux
 
-Fractorium is supported on Ubuntu and Red Hat linux distributions. It is not supported on Arch or any other distributions due to severe unaddressed issues with AppImage. If you need to run it elsewhere, please build from source.
+- Fractorium is supported on Ubuntu and Red Hat linux distributions, however the AppImage may work on Arch.
 
-### Install App Image from .deb
+### Run AppImage directly
 
-Install ubuntu 20 or greater.
+- Download: [Fractorium-26.26.10.1.x86_64.AppImage](https://drive.google.com/file/d/1gdvb5rAeNmc-2ZlirrneCmiUhX1N9tgH/view?usp=drive_link)
 
-Download: [Fractorium-25.25.12.1.x86_64.deb](https://drive.google.com/file/d/1GIwCinL6T81J9gq39-zvoMo8vcJwqIly/view?usp=sharing)
+- Allow running the file as an executable and double click to run.
+
+- Run on the command line to see any error output.
+
+### Install AppImage from .deb
+
+- Install ubuntu 20 or greater.
+
+- Download: [Fractorium-26.26.10.1.x86_64.deb](https://drive.google.com/file/d/1dOjSj9rWQ9DwIjpMY5EHZ9JyYXsuYhEK/view?usp=drive_link)
 
 ```
 cd ~/Downloads
-sudo dpkg -i Fractorium-25.25.12.1.x86_64.deb
+sudo dpkg -i Fractorium-26.26.10.1.x86_64.deb
 ```
 
-### Install App Image from .rpm
+### Install AppImage from .rpm
 
-Download: [Fractorium-25.25.12.1.x86_64.rpm](https://drive.google.com/file/d/1eFynIUYNW-a9BjxWoeRrty0ym0Slzg3m/view?usp=sharing)
+- Download: [Fractorium-26.26.10.1.x86_64.rpm](https://drive.google.com/file/d/1kRl4iqZ--agbHhyys2zXmi1ON5mHys3F/view?usp=drive_link)
 
 ### Final configuration
 
+- If you don't have OpenCL installed on your system, you need to run this to enable OpenCL support:
 
-If you don't have OpenCL installed on your system, you need to run this to enable OpenCL support:
+- `sudo apt install mesa-opencl-icd`
 
-`sudo apt install mesa-opencl-icd`
+- If your system is using rusticl then you need to add this environment variable in `~/.profile` to allow double precision support:
 
-If your system is using rusticl then you need to add this environment variable in `~/.profile` to allow double precision support:
+- `export RUSTICL_FEATURES=fp64`
 
-`export RUSTICL_FEATURES=fp64`
-
-Without it, double precision mode will fail to compile in OpenCL and revert to the CPU renderer. Additionally, some variations such as Elliptic will fail even in single precision mode.
+- Without it, double precision mode will fail to compile in OpenCL and revert to the CPU renderer. Additionally, some variations such as Elliptic will fail even in single precision mode because they internally use double.
 
 # Building from git
 
@@ -53,12 +58,12 @@ All builds are 64-bit.
 
 ## Windows
 
-[Build Guide for Visual Studio 2026 or Qt Creator](./Docs/BuildGuideQtCreator.md)
+- [Build Guide for Visual Studio 2026 or Qt Creator](./Docs/BuildGuideQtCreator.md)
 
 ## Linux
 
-[Build Guide for Linux](./Docs/BuildGuideLinux.md)
+- [Build Guide for Linux](./Docs/BuildGuideLinux.md)
 
 ## Mac OS/X Sierra, El Capitan, Yosemite and Mavericks
 
-[Build Guide for Mac OS/X](./Docs/BuildGuideMacOSX.md)
+- [Build Guide for Mac OS/X](./Docs/BuildGuideMacOSX.md)
