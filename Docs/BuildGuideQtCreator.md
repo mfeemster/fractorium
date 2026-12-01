@@ -160,6 +160,7 @@ libxml2.dll
 lightdark.qss
 Mica_Group.ugr
 OpenEXR-3_4.dll
+openjph.0.24.dll
 Qt6Core.dll
 Qt6Gui.dll
 Qt6OpenGL.dll
@@ -227,6 +228,7 @@ or you can install [Visual C++ Redistributable Packages for Visual Studio 2026 (
 ├─lightdark.qss
 ├─Mica_Group.ugr
 ├─OpenEXR-3_4.dll
+├─openjph.0.24.dll
 ├─Qt6Core.dll
 ├─Qt6Gui.dll
 ├─Qt6OpenGL.dll
