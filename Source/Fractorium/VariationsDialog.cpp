@@ -207,7 +207,10 @@ void FractoriumVariationsDialog::OnSelectionCheckBoxStateChanged(Qt::CheckState 
 	ForEachCell([&](QTableWidgetItem * cb) { cb->setCheckState(Qt::CheckState::Unchecked); });
 	ForEachCell([&](QTableWidgetItem * cb)
 	{
-		if (const auto var = m_VariationList->GetVariation(cb->text().toStdString()))
+		string searchedString;
+		auto cbString = cb->text().toStdString();
+
+		if (const auto var = m_VariationList->GetVariation(cbString))
 		{
 			if (ui.StateCheckBox->checkState() != Qt::CheckState::Unchecked)
 			{
@@ -225,7 +228,7 @@ void FractoriumVariationsDialog::OnSelectionCheckBoxStateChanged(Qt::CheckState 
 
 			if (ui.SumCheckBox->isChecked() != Qt::CheckState::Unchecked)
 			{
-				if (var->VarType() == eVariationType::VARTYPE_REG && !SearchVar(var, assign, false))
+				if (var->VarType() == eVariationType::VARTYPE_REG && !SearchVar(var, assign, searchedString, false))
 				{
 					if (ui.SumCheckBox->checkState() == Qt::CheckState::PartiallyChecked)
 					{
@@ -239,7 +242,7 @@ void FractoriumVariationsDialog::OnSelectionCheckBoxStateChanged(Qt::CheckState 
 
 			if (ui.AssignCheckBox->isChecked() != Qt::CheckState::Unchecked)
 			{
-				if (var->VarType() == eVariationType::VARTYPE_REG && SearchVar(var, assign, false))
+				if (var->VarType() == eVariationType::VARTYPE_REG && SearchVar(var, assign, searchedString, false))
 				{
 					if (ui.AssignCheckBox->checkState() == Qt::CheckState::PartiallyChecked)
 					{
@@ -253,7 +256,7 @@ void FractoriumVariationsDialog::OnSelectionCheckBoxStateChanged(Qt::CheckState 
 
 			if (ui.DcCheckBox->isChecked() != Qt::CheckState::Unchecked)
 			{
-				if (SearchVar(var, dc, false))
+				if (SearchVar(var, dc, searchedString, false))
 				{
 					if (ui.DcCheckBox->checkState() == Qt::CheckState::PartiallyChecked)
 					{
@@ -267,7 +270,7 @@ void FractoriumVariationsDialog::OnSelectionCheckBoxStateChanged(Qt::CheckState 
 
 			if (ui.NonParamCheckBox->isChecked() != Qt::CheckState::Unchecked)
 			{
-				if (!m_VariationList->GetParametricVariation(cb->text().toStdString()))
+				if (!m_VariationList->GetParametricVariation(cbString))
 				{
 					if (ui.NonParamCheckBox->checkState() == Qt::CheckState::PartiallyChecked)
 					{
@@ -282,7 +285,8 @@ void FractoriumVariationsDialog::OnSelectionCheckBoxStateChanged(Qt::CheckState 
 
 		if (ui.PpSumCheckBox->isChecked() != Qt::CheckState::Unchecked)
 		{
-			if (const auto pre = m_VariationList->GetPreVariation(cb->text().toStdString()))
+
+			if (const auto pre = m_VariationList->GetPreVariation(cbString))
 			{
 				if (pre->AssignType() == eVariationAssignType::ASSIGNTYPE_SUM)
 				{
@@ -296,7 +300,7 @@ void FractoriumVariationsDialog::OnSelectionCheckBoxStateChanged(Qt::CheckState 
 				}
 			}
 
-			if (const auto post = m_VariationList->GetPostVariation(cb->text().toStdString()))
+			if (const auto post = m_VariationList->GetPostVariation(cbString))
 			{
 				if (post->AssignType() == eVariationAssignType::ASSIGNTYPE_SUM)
 				{
@@ -313,7 +317,7 @@ void FractoriumVariationsDialog::OnSelectionCheckBoxStateChanged(Qt::CheckState 
 
 		if (ui.PpAssignCheckBox->isChecked() != Qt::CheckState::Unchecked)
 		{
-			if (const auto pre = m_VariationList->GetPreVariation(cb->text().toStdString()))
+			if (const auto pre = m_VariationList->GetPreVariation(cbString))
 			{
 				if (pre->AssignType() == eVariationAssignType::ASSIGNTYPE_SET)
 				{
@@ -327,7 +331,7 @@ void FractoriumVariationsDialog::OnSelectionCheckBoxStateChanged(Qt::CheckState 
 				}
 			}
 
-			if (const auto post = m_VariationList->GetPostVariation(cb->text().toStdString()))
+			if (const auto post = m_VariationList->GetPostVariation(cbString))
 			{
 				if (post->AssignType() == eVariationAssignType::ASSIGNTYPE_SET)
 				{
@@ -344,7 +348,7 @@ void FractoriumVariationsDialog::OnSelectionCheckBoxStateChanged(Qt::CheckState 
 
 		if (ui.ParamCheckBox->isChecked() != Qt::CheckState::Unchecked)
 		{
-			if (const auto parVar = m_VariationList->GetParametricVariation(cb->text().toStdString()))
+			if (const auto parVar = m_VariationList->GetParametricVariation(cbString))
 			{
 				if (ui.ParamCheckBox->checkState() == Qt::CheckState::PartiallyChecked)
 				{

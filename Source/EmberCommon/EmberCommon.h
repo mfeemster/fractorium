@@ -755,19 +755,26 @@ static size_t VerifyStrips(size_t height, size_t strips,
 
 /// <summary>
 /// Search the variation's OpenCL string to determine whether it contains any of the search strings in stringVec.
+/// Pass in an empty searchedString to have it generated and returned for subsequent searches to avoid regenerating the string.
+/// Otherwise, pass in the previously generated searchedString to avoid regenerating it.
 /// This is useful for finding variations with certain characteristics since it's not possible
 /// to query the CPU C++ code at runtime.
 /// </summary>
 /// <param name="var">The variation whose OpenCL string will be searched</param>
 /// <param name="stringVec">The vector of strings to search for</param>
+/// <param name="searchedString">The generated OpenCL string that was searched. Copied here so it can be used for subsequent searches without regenerating.</param>
 /// <param name="matchAll">True to find all variations which match any strings, false to break after the first match is found.</param>
 /// <returns>True if there was at least one match, else false.</returns>
 template <typename T>
-bool SearchVar(const Variation<T>* var, const vector<string>& stringVec, bool matchAll)
+bool SearchVar(const Variation<T>* var, const vector<string>& stringVec, string& searchedString, bool matchAll)
 {
 	bool ret = false;
 	size_t i;
-	auto cl = var->OpenCLFuncsString() + "\n" + var->OpenCLString();
+
+	if (searchedString.empty())
+		searchedString = std::move(var->OpenCLFuncsString() + "\n" + var->OpenCLString());
+
+	string& cl = searchedString;
 
 	if (matchAll)
 	{
@@ -837,12 +844,15 @@ bool SearchVarWWO(const Variation<T>* var, const vector<string>& withVec, const 
 template <typename T>
 static vector<const Variation<T>*> FindVarsWith(const vector<const Variation<T>*>& vars, const vector<string>& stringVec, bool findAll = true, bool matchAll = false)
 {
+	string dummy;
 	vector<const Variation<T>*> vec;
 	auto vl = VariationList<T>::Instance();
 
 	for (auto& v : vars)
 	{
-		if (SearchVar<T>(v, stringVec, matchAll))
+		dummy.clear();
+
+		if (SearchVar<T>(v, stringVec, dummy, matchAll))
 		{
 			vec.push_back(v);
 
@@ -888,7 +898,9 @@ static vector<const Variation<T>*> FindVarsWithout(const vector<const Variation<
 
 	for (auto& v : vars)
 	{
-		if (!SearchVar<T>(v, stringVec, false))
+		string searchedString;
+
+		if (!SearchVar<T>(v, stringVec, searchedString, false))
 		{
 			vec.push_back(v);
 

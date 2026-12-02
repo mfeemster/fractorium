@@ -259,7 +259,13 @@ XmlToEmber<T>::XmlToEmber()
 			{ "phoenixjulia_dist", "phoenix_julia_dist" },
 			{ "phoenixjulia_x_distort", "phoenix_julia_x_distort" },
 			{ "phoenixjulia_y_distort", "phoenix_julia_y_distort" },
-			{ "log_", "log" }//Chaotica uses log_ as the weight for log to avoid a name conflict with the function log().
+			{ "log_", "log" },//Chaotica uses log_ as the weight for log to avoid a name conflict with the function log().
+			{ "Circle_Rand_X", "circle_rand_x" },//Circle_Rand just has a capitalization error.
+			{ "Circle_Rand_Y", "circle_rand_y" },
+			{ "Circle_Rand_size", "circle_rand_size" },
+			{ "Circle_Rand_power", "circle_rand_power" },
+			{ "Circle_Rand_density", "circle_rand_density" },
+			{ "Circle_Rand_seed", "circle_rand_seed" }
 		};
 		m_FlattenNames =
 		{
@@ -419,6 +425,17 @@ XmlToEmber<T>::XmlToEmber()
 			"faber_x_super_n3"
 		};
 		m_BadVariationNames.push_back(make_pair(make_pair(string("faber_x"), string("x")), badParams));
+		badParams =
+		{
+			"Circle_Rand_X",
+			"Circle_Rand_Y",
+			"Circle_Rand_size",
+			"Circle_Rand_power",
+			"Circle_Rand_density",
+			"Circle_Rand_seed"
+		};
+		m_BadVariationNames.push_back(make_pair(make_pair(string("Circle_Rand"), string("circle_rand")), badParams));
+
 		//Note that splits3D can't be done here because its param names are also used by splits.
 		badParams.clear();
 		m_BadVariationNames.push_back(make_pair(make_pair(string("pre_blur"), string("pre_gaussian_blur")), badParams));//No other special params for these.

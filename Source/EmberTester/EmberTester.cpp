@@ -126,11 +126,9 @@ void writeRgba1(const char filename[],
 	}
 */
 
-string GetEmberCLKernelString(Ember<float>& ember, bool iter, bool log, bool de, uint ss, bool accum)
+string GetEmberCLKernelString(OpenCLWrapper& wrapper, Ember<float>& ember, bool iter, bool log, bool de, uint ss, bool accum)
 {
 	ostringstream os;
-	OpenCLWrapper wrapper;
-	wrapper.Init(0, 0);
 	IterOpenCLKernelCreator<float> iterCreator;
 	DEOpenCLKernelCreator deCreator(false, false);
 	FinalAccumOpenCLKernelCreator accumCreator(false);
@@ -378,9 +376,7 @@ bool TestVarCounts()
 	uint start = et(eVariationId::VAR_ARCH);
 
 	if (!success)
-	{
 		cout << "Variation list size " << vlf->Size() << " does not equal the max var ID enum " << et(eVariationId::LAST_VAR) << "." << endl;
-	}
 
 	for (; start < et(eVariationId::LAST_VAR); start++)
 	{
@@ -416,9 +412,7 @@ bool TestVarUnique()
 			success = false;
 		}
 		else
-		{
 			ids.push_back(var->VariationId());
-		}
 
 		if (std::find(names.begin(), names.end(), var->Name()) != names.end())
 		{
@@ -426,9 +420,7 @@ bool TestVarUnique()
 			success = false;
 		}
 		else
-		{
 			names.push_back(var->Name());
-		}
 	}
 
 	return success;
@@ -710,9 +702,7 @@ bool TestParVars()
 					success = false;
 				}
 				else
-				{
 					names.push_back(params[j].Name());
-				}
 
 				if (std::find(addresses.begin(), addresses.end(), params[j].Param()) != addresses.end())
 				{
@@ -720,9 +710,7 @@ bool TestParVars()
 					success = false;
 				}
 				else
-				{
 					addresses.push_back(params[j].Param());
-				}
 			}
 		}
 		else
@@ -966,37 +954,40 @@ bool TestVarAssignTypes()
 {
 	bool success = true;
 	auto vlf(VariationList<float>::Instance());
-	vector<string> vset, vsum;
-	vset.push_back("vIn.x");
-	vset.push_back("vIn.y");
-	vset.push_back("vIn.z");
-	vset.push_back("precalcSumSquares");
-	vset.push_back("precalcSqrtSumSquares");
-	vset.push_back("precalcSina");
-	vset.push_back("precalcCosa");
-	vset.push_back("precalcAtanxy");
-	vset.push_back("precalcAtanyx");
-	vsum.push_back("vIn.x");
-	vsum.push_back("vIn.y");
-	//vsum.push_back("vIn.z");
-	vsum.push_back("precalcSumSquares");
-	vsum.push_back("precalcSqrtSumSquares");
-	vsum.push_back("precalcSina");
-	vsum.push_back("precalcCosa");
-	vsum.push_back("precalcAtanxy");
-	vsum.push_back("precalcAtanyx");
+	vector<string> vset = {
+		"vIn.x",
+		"vIn.y",
+		"vIn.z",
+		"precalcSumSquares",
+		"precalcSqrtSumSquares",
+		"precalcSina",
+		"precalcCosa",
+		"precalcAtanxy",
+		"precalcAtanyx"
+	},
+	vsum = {
+		"vIn.x",
+		"vIn.y",
+		//"vIn.z,
+		"precalcSumSquares",
+		"precalcSqrtSumSquares",
+		"precalcSina",
+		"precalcCosa",
+		"precalcAtanxy",
+		"precalcAtanyx"
+	};
 
 	for (size_t i = 0; i < vlf->Size(); i++)
 	{
 		auto var = vlf->GetVariation(i);
-		string s = var->OpenCLString();
+		string dummy;
 
 		//Only test pre and post. The assign type for regular is ignored, and will always be summed.
 		if (var->VarType() != eVariationType::VARTYPE_REG)
 		{
 			if (var->AssignType() == eVariationAssignType::ASSIGNTYPE_SET)
 			{
-				if (!SearchVar(var, vset, false))
+				if (!SearchVar(var, vset, dummy, false))
 				{
 					cout << "Variation " << var->Name() << " had an assign type of SET, but did not use its input points. It should have an assign type of SUM." << endl;
 					success = false;
@@ -1004,16 +995,14 @@ bool TestVarAssignTypes()
 			}
 			else if (var->AssignType() == eVariationAssignType::ASSIGNTYPE_SUM)
 			{
-				if (SearchVar(var, vsum, false))
+				if (SearchVar(var, vsum, dummy, false))
 				{
 					cout << "Variation " << var->Name() << " had an assign type of SUM, but used its input points. It should have an assign type of SET." << endl;
 					success = false;
 				}
 			}
 			else
-			{
 				cout << "Variation " << var->Name() << " had an invalid assign type of " << et(var->AssignType()) << endl;
-			}
 		}
 	}
 
@@ -1024,40 +1013,49 @@ bool TestVarAssignVals()
 {
 	bool success = true;
 	auto vlf(VariationList<float>::Instance());
-	vector<string> xout, yout, zout;
-	xout.push_back("vOut.x =");
-	xout.push_back("vOut.x +=");
-	xout.push_back("vOut.x -=");
-	xout.push_back("vOut.x *=");
-	xout.push_back("vOut.x /=");
-	yout.push_back("vOut.y =");
-	yout.push_back("vOut.y +=");
-	yout.push_back("vOut.y -=");
-	yout.push_back("vOut.y *=");
-	yout.push_back("vOut.y /=");
-	zout.push_back("vOut.z =");
-	zout.push_back("vOut.z +=");
-	zout.push_back("vOut.z -=");
-	zout.push_back("vOut.z *=");
-	zout.push_back("vOut.z /=");
+	vector<string> xout = 
+	{
+		"vOut.x =",
+		"vOut.x +=",
+		"vOut.x -=",
+		"vOut.x *=",
+		"vOut.x /="
+	},
+	yout = 
+	{
+		"vOut.y =",
+		"vOut.y +=",
+		"vOut.y -=",
+		"vOut.y *=",
+		"vOut.y /="
+	},
+	zout = 
+	{
+		"vOut.z =",
+		"vOut.z +=",
+		"vOut.z -=",
+		"vOut.z *=",
+		"vOut.z /="
+	};
 
 	for (size_t i = 0; i < vlf->Size(); i++)
 	{
 		auto var = vlf->GetVariation(i);
+		string searchedString;
 
-		if (!SearchVar(var, xout, false))
+		if (!SearchVar(var, xout, searchedString, false))
 		{
 			cout << "Variation " << var->Name() << " did not set its x output point. If unused, at least pass through or set to 0." << endl;
 			success = false;
 		}
 
-		if (!SearchVar(var, yout, false))
+		if (!SearchVar(var, yout, searchedString, false))
 		{
 			cout << "Variation " << var->Name() << " did not set its y output point. If unused, at least pass through or set to 0." << endl;
 			success = false;
 		}
 
-		if (!SearchVar(var, zout, false))
+		if (!SearchVar(var, zout, searchedString, false))
 		{
 			cout << "Variation " << var->Name() << " did not set its z output point. If unused, at least pass through or set to 0." << endl;
 			success = false;
@@ -1107,14 +1105,14 @@ bool TestZepsFloor()
 {
 	bool success = true;
 	auto vlf(VariationList<float>::Instance());
-	vector<string> zeps;
-	zeps.push_back("Zeps(floor");
+	vector<string> zeps = { "Zeps(floor(" };
 
 	for (size_t i = 0; i < vlf->Size(); i++)
 	{
 		auto var = vlf->GetVariation(i);
+		string dummy;
 
-		if (SearchVar(var, zeps, false))
+		if (SearchVar(var, zeps, dummy, false))
 		{
 			cout << "Variation " << var->Name() << " contains Zeps(floor()). This is fine for the GPU, but ensure the CPU uses Zeps<T>((T)Floor<T>())." << endl;
 			success = false;
@@ -1128,112 +1126,77 @@ bool TestConstants()
 {
 	bool success = true;
 	auto vlf(VariationList<float>::Instance());
-	vector<string> stringVec;
-	stringVec.push_back("2 * M_PI");
-	stringVec.push_back("2*M_PI");
-	stringVec.push_back("M_PI*2");
-	stringVec.push_back("M_PI * 2");
-	stringVec.push_back("2 * MPI");
-	stringVec.push_back("2*MPI");
-	stringVec.push_back("MPI*2");
-	stringVec.push_back("MPI * 2");
+	vector<string> stringVec_2M_PI = 
+	{
+		"2 * M_PI",
+		"2*M_PI",
+		"M_PI*2",
+		"M_PI * 2",
+		"2 * MPI",
+		"2*MPI",
+		"MPI*2",
+		"MPI * 2"
+	},
+	stringVec_3M_PI =
+	{
+		"3 * M_PI",
+		"3*M_PI",
+		"M_PI*3",
+		"M_PI * 3",
+		//"3 * MPI",//Gives a false positive for prose3d.
+		"3*MPI",
+		"MPI*3",
+		"MPI * 3"
+	},
+	stringVec_M_PI = { "M_PI" },
+	stringVec_M_2_PI = { "M_2_PI" },
+	stringVec_M_1_PI = { "M_1_PI" },
+	stringVec_M_PI_4 = { "M_PI_4" },
+	stringVec_M_PI_2 = { "M_PI_2" }
+	;
 
 	for (size_t i = 0; i < vlf->Size(); i++)
 	{
 		auto var = vlf->GetVariation(i);
+		string searchedString;
 
-		if (SearchVar(var, stringVec, false))
+		if (SearchVar(var, stringVec_2M_PI, searchedString, false))
 		{
 			cout << "Variation " << var->Name() << " should be using M_2PI." << endl;
 			success = false;
 		}
-	}
 
-	stringVec.clear();
-	stringVec.push_back("3 * M_PI");
-	stringVec.push_back("3*M_PI");
-	stringVec.push_back("M_PI*3");
-	stringVec.push_back("M_PI * 3");
-	//stringVec.push_back("3 * MPI");//Gives a false positive for prose3d.
-	stringVec.push_back("3*MPI");
-	stringVec.push_back("MPI*3");
-	stringVec.push_back("MPI * 3");
-
-	for (size_t i = 0; i < vlf->Size(); i++)
-	{
-		auto var = vlf->GetVariation(i);
-
-		if (SearchVar(var, stringVec, false))
+		if (SearchVar(var, stringVec_3M_PI, searchedString, false))
 		{
 			cout << "Variation " << var->Name() << " should be using M_3PI." << endl;
 			success = false;
 		}
-	}
 
-	stringVec.clear();
-	stringVec.push_back("M_PI");
-
-	for (size_t i = 0; i < vlf->Size(); i++)
-	{
-		auto var = vlf->GetVariation(i);
-
-		if (SearchVar(var, stringVec, false))
+		if (SearchVar(var, stringVec_M_PI, searchedString, false))
 		{
 			cout << "Variation " << var->Name() << " is using M_PI, but should be using MPI." << endl;
 			success = false;
 		}
-	}
 
-	stringVec.clear();
-	stringVec.push_back("M_2_PI");
-
-	for (size_t i = 0; i < vlf->Size(); i++)
-	{
-		auto var = vlf->GetVariation(i);
-
-		if (SearchVar(var, stringVec, false))
+		if (SearchVar(var, stringVec_M_2_PI, searchedString, false))
 		{
 			cout << "Variation " << var->Name() << " is using M_2_PI, but should be using M2PI." << endl;
 			success = false;
 		}
-	}
 
-	stringVec.clear();
-	stringVec.push_back("M_1_PI");
-
-	for (size_t i = 0; i < vlf->Size(); i++)
-	{
-		auto var = vlf->GetVariation(i);
-
-		if (SearchVar(var, stringVec, false))
+		if (SearchVar(var, stringVec_M_1_PI, searchedString, false))
 		{
 			cout << "Variation " << var->Name() << " is using M_1_PI, but should be using M1PI." << endl;
 			success = false;
 		}
-	}
 
-	stringVec.clear();
-	stringVec.push_back("M_PI_4");
-
-	for (size_t i = 0; i < vlf->Size(); i++)
-	{
-		auto var = vlf->GetVariation(i);
-
-		if (SearchVar(var, stringVec, false))
+		if (SearchVar(var, stringVec_M_PI_4, searchedString, false))
 		{
 			cout << "Variation " << var->Name() << " is using M_PI_4, but should be using MPI4." << endl;
 			success = false;
 		}
-	}
 
-	stringVec.clear();
-	stringVec.push_back("M_PI_2");
-
-	for (size_t i = 0; i < vlf->Size(); i++)
-	{
-		auto var = vlf->GetVariation(i);
-
-		if (SearchVar(var, stringVec, false))
+		if (SearchVar(var, stringVec_M_PI_2, searchedString, false))
 		{
 			cout << "Variation " << var->Name() << " is using M_PI_2, but should be using MPI2." << endl;
 			success = false;
@@ -1246,32 +1209,33 @@ bool TestConstants()
 void TestFuncs()
 {
 	auto vlf(VariationList<float>::Instance());
-	vector<string> stringVec;
-	stringVec.push_back("M_E");
-	stringVec.push_back("M_LOG2E");
-	stringVec.push_back("M_LOG10E");
-	stringVec.push_back("M_LN2");
-	stringVec.push_back("M_LN10");
-	stringVec.push_back("M_PI");
-	stringVec.push_back("M_PI_2");
-	stringVec.push_back("M_PI_4");
-	stringVec.push_back("M_1_PI");
-	stringVec.push_back("M_2_PI");
-	stringVec.push_back("M_2_SQRTPI");
-	stringVec.push_back("M_SQRT2");
-	stringVec.push_back("M_SQRT1_2");
-	//stringVec.push_back("M_2PI");
-	//stringVec.push_back("M_3PI");
-	//stringVec.push_back("DEG_2_RAD");
+	vector<string> stringVec = 
+	{
+		"M_E",
+		"M_LOG2E",
+		"M_LOG10E",
+		"M_LN2",
+		"M_LN10",
+		"M_PI",
+		"M_PI_2",
+		"M_PI_4",
+		"M_1_PI",
+		"M_2_PI",
+		"M_2_SQRTPI",
+		"M_SQRT2",
+		"M_SQRT1_2"
+		//M_2PI",
+		//M_3PI",
+		//DEG_2_RAD"
+	};
 
 	for (size_t i = 0; i < vlf->Size(); i++)
 	{
 		auto var = vlf->GetVariation(i);
+		string dummy;
 
-		if (SearchVar(var, stringVec, false))
-		{
+		if (SearchVar(var, stringVec, dummy, false))
 			cout << var->Name() << endl;
-		}
 	}
 }
 
@@ -1282,6 +1246,8 @@ bool TestGlobalFuncs()
 	vector<string> funcs;
 	FunctionMapper mapper;
 	auto funcmap = mapper.GetGlobalMapCopy();
+	OpenCLWrapper wrapper;
+	wrapper.Init(0, 0);
 
 	for (size_t i = 0; i < vlf->Size(); i++)
 	{
@@ -1292,7 +1258,8 @@ bool TestGlobalFuncs()
 		Xform<float> xf;
 		xf.AddVariation(var->Copy());
 		ember.AddXform(xf);
-		auto kernel = GetEmberCLKernelString(ember, true, false, false, 1u, false);
+
+		auto kernel = GetEmberCLKernelString(wrapper, ember, true, false, false, 1u, false);
 
 		for (auto& func : funcs)//Test if the functions the variation says it requires actually exist.
 		{
@@ -1347,19 +1314,13 @@ bool TestGlobalFuncs()
 			}
 
 			if (!found && Find(str, v + "("))
-			{
 				found = true;
-			}
 
 			if (!found && Find(localfuncs, v + "("))
-			{
 				found = true;
-			}
 
 			if (!found)
-			{
-				cout << "Variation " << var->Name() << " purported to require the usage of global function " << v << ", but it's not found in its OpenCL function string:\n" /*<< kernel*/ << endl;
-			}
+				cout << "Variation " << var->Name() << " purported to require the usage of global function " << v << ", but it's not found in its OpenCL function string:\n" << endl;// << kernel
 		}
 	}
 
@@ -1544,35 +1505,34 @@ void TestVarTime()
 
 void TestCasting()
 {
-	vector<string> stringVec;
 	auto varList = VariationList<float>::Instance();
 	auto& vars = varList->AllVars();
-	stringVec.push_back("T(");
-	stringVec.push_back(".0f");
-	stringVec.push_back(".1f");
-	stringVec.push_back(".2f");
-	stringVec.push_back(".3f");
-	stringVec.push_back(".4f");
-	stringVec.push_back(".5f");
-	stringVec.push_back(".6f");
-	stringVec.push_back(".7f");
-	stringVec.push_back(".8f");
-	stringVec.push_back(".9f");
+	vector<string> stringVec = 
+	{
+		"T(",
+		".0f",
+		".1f",
+		".2f",
+		".3f",
+		".4f",
+		".5f",
+		".6f",
+		".7f",
+		".8f",
+		".9f"
+	};
+
 	auto varVec = FindVarsWith<float>(vars, stringVec);
 
 	for (auto& it : varVec)
-	{
 		cout << "Variation " << it->Name() << " contained an improper float cast." << endl;
-	}
 }
 
 template <typename T>
 void TestOperations()
 {
-	vector<string> stringVec;
 	auto varList = VariationList<T>::Instance();
 	auto& vars = varList->AllVars();
-	//stringVec.push_back("%");
 	//varVec = FindVarsWith<T>(Vec);
 	//
 	//for (size_t i = 0; i < varVec.size(); i++)
@@ -1580,35 +1540,43 @@ void TestOperations()
 	//	cout << "Variation " << varVec[i]->Name() << " contained a modulo operation. Ensure its right hand operand is not zero." << endl;
 	//}
 	//
-	//stringVec.clear();
 	//ClearVec<Variation<T>>(varVec);
-	stringVec.push_back("MwcNext(mwc) %");
-	stringVec.push_back("MwcNext(mwc)%");
+	vector<string> stringVec = 
+	{
+		//"%",
+		"MwcNext(mwc) %",
+		"MwcNext(mwc)%"
+	};
+
 	auto varVec = FindVarsWith<T>(vars, stringVec);
 
 	for (size_t i = 0; i < varVec.size(); i++)
-	{
 		cout << "Variation " << varVec[i]->Name() << " contained MwcNext(mwc) %. Use MwcNextRange() instead." << endl;
-	}
 }
 
 void TestArbitrary()
 {
-	vector<string> stringVec, withoutVec, emptyVec;
+	vector<string> emptyVec;
 	auto varList = VariationList<float>::Instance();
 	auto& vars = varList->AllVars();
-	stringVec.push_back("switch");
-	//stringVec.push_back("if (!");
-	withoutVec.push_back("=");
-	withoutVec.push_back("<");
-	withoutVec.push_back(">");
-	//stringVec.push_back(" = vIn.x - ");
-	//stringVec.push_back(" = vIn.y - ");
-	//stringVec.push_back("sqrt(");
-	//stringVec.push_back("atan2(");
-	//stringVec.push_back("sin(");
-	//stringVec.push_back("cos(");
-	//stringVec.push_back("sincos(");
+	vector<string> stringVec = 
+	{
+		"switch",
+		//"if (!",
+		//" = vIn.x - ",
+		//" = vIn.y - ",
+		//"sqrt(",
+		//"atan2(",
+		//"sin(",
+		//"cos(",
+		//"sincos("
+	},
+	withoutVec =
+	{
+		"=",
+		"<",
+		">"
+	};
 	auto varVecWith = FindVarsWith<float>(vars, stringVec, true, true);
 	auto varVecWithout = FindVarsWithWithout<float>(vars, emptyVec, withoutVec);
 

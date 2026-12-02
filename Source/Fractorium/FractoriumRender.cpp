@@ -645,6 +645,7 @@ bool FractoriumEmberController<T>::CreateRenderer(eRendererType renderType, cons
 			RenderLibraryPreviews();
 		}
 
+		UpdateVariationIcons();
 		m_FailedRenders = 0;
 		m_RenderElapsedTimer.Tic();
 		//Leave rendering in a stopped state. The caller is responsible for restarting the render loop again.

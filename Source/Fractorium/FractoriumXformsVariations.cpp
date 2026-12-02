@@ -1,6 +1,8 @@
 ﻿#include "FractoriumPch.h"
 #include "Fractorium.h"
 
+const int VARIATION_ICON_SIZE = 20;
+
 /// <summary>
 /// Initialize the xforms variations UI.
 /// </summary>
@@ -111,14 +113,14 @@ void FractoriumEmberController<T>::SetupVariationsTree()
 	const QSize hint0(170, 16);
 	const QSize hint1(80, 16);
 	//const QSize hint2(20, 16);
-	QPixmap pixmap(iconSize * 3, iconSize);
+	QPixmap pixmap(VARIATION_ICON_SIZE * 3, VARIATION_ICON_SIZE);
 	auto mask = pixmap.createMaskFromColor(QColor("transparent"), Qt::MaskMode::MaskOutColor);
 	auto tree = m_Fractorium->ui.VariationsTree;
 	tree->clear();
 	tree->blockSignals(true);
 	pixmap.setMask(mask);
 	QPainter paint(&pixmap);
-	paint.fillRect(QRect(0, 0, iconSize * 3, iconSize), QColor(0, 0, 0, 0));
+	paint.fillRect(QRect(0, 0, VARIATION_ICON_SIZE * 3, VARIATION_ICON_SIZE), QColor(0, 0, 0, 0));
 	QIcon defIcon(pixmap);
 
 	for (size_t i = 0; i < m_VariationList->Size(); i++)
@@ -132,7 +134,7 @@ void FractoriumEmberController<T>::SetupVariationsTree()
 		item->setSizeHint(0, hint0);
 		item->setSizeHint(1, hint1);
 		//item->setSizeHint(2, hint2);
-		auto qi = MakeVariationIcon(var, iconSize);
+		auto qi = MakeVariationIcon(var, VARIATION_ICON_SIZE);
 		item->setIcon(0, qi);
 		spinBox->setRange(fMin, fMax);
 		spinBox->DoubleClick(true);
@@ -310,6 +312,30 @@ void FractoriumEmberController<T>::FillVariationTreeWithCurrentXform()
 }
 
 /// <summary>
+/// Update the small square icons next to the names in the tree.
+/// This is needed when the flam3 compat mode is toggled because some variations
+/// have special attributes when in compat mode, but lack them when in regular mode.
+/// </summary>
+template <typename T>
+void FractoriumEmberController<T>::UpdateVariationIcons()
+{
+	const auto tree = m_Fractorium->ui.VariationsTree;
+
+	for (int i = 0; i < tree->topLevelItemCount(); i++)
+	{
+		if (const auto item = dynamic_cast<VariationTreeWidgetItem*>(tree->topLevelItem(i)))
+		{
+			if (const auto var = m_VariationList->GetVariation(item->Id()))
+			{
+				const auto qi = MakeVariationIcon(var, VARIATION_ICON_SIZE);
+		
+				item->setIcon(0, qi);
+			}
+		}
+	}
+}
+
+/// <summary>
 /// Fill the variation tree values from passed in xform and apply the current sorting mode.
 /// Called when the currently selected xform changes.
 /// </summary>
@@ -376,6 +402,7 @@ void FractoriumEmberController<T>::FillVariationTreeWithXform(Xform<T>* xform)
 /// </summary>
 /// <param name="text">The variation to create the icon for</param>
 /// <param name="size">The size of the icon in pixels</param>
+/// <param name="searchedString">String to reuse since this will be called in a loop, rather than allocating a new one each time.</param>
 /// <returns>The newly created icon</returns>
 template <typename T>
 QIcon FractoriumEmberController<T>::MakeVariationIcon(const Variation<T>* var, int iconSize)
@@ -384,6 +411,7 @@ QIcon FractoriumEmberController<T>::MakeVariationIcon(const Variation<T>* var, i
 	static vector<string> assign{ "outPoint->m_X =", "outPoint->m_Y =", "outPoint->m_Z =",
 								  "outPoint->m_X=", "outPoint->m_Y=", "outPoint->m_Z=" };
 	QPixmap pixmap(iconSize * 3, iconSize);
+	string searchedString;
 	auto mask = pixmap.createMaskFromColor(QColor("transparent"), Qt::MaskMode::MaskOutColor);
 	pixmap.setMask(mask);
 	QPainter paint(&pixmap);
@@ -391,7 +419,7 @@ QIcon FractoriumEmberController<T>::MakeVariationIcon(const Variation<T>* var, i
 
 	if (var->VarType() == eVariationType::VARTYPE_REG)
 	{
-		if (SearchVar(var, assign, false))
+		if (SearchVar(var, assign, searchedString, false))
 			paint.fillRect(QRect(0, 0, iconSize, iconSize), QColor(255, 0, 0));
 	}
 	else if (var->VarType() == eVariationType::VARTYPE_PRE || var->VarType() == eVariationType::VARTYPE_POST)
@@ -400,7 +428,7 @@ QIcon FractoriumEmberController<T>::MakeVariationIcon(const Variation<T>* var, i
 			paint.fillRect(QRect(0, 0, iconSize, iconSize), QColor(255, 0, 0));
 	}
 
-	bool isDc = SearchVar(var, dc, false);
+	bool isDc = SearchVar(var, dc, searchedString, false);
 
 	if (isDc)
 		paint.fillRect(QRect(iconSize, 0, iconSize, iconSize), QColor(0, 255, 0));

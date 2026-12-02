@@ -251,6 +251,7 @@ public:
 	virtual void VariationSpinBoxValueChanged(double d) { }
 	virtual void FilteredVariations() { }
 	virtual void FillVariationTreeWithCurrentXform() { }
+	virtual void UpdateVariationIcons() { }
 
 	//Xforms Selection.
 	virtual QString MakeXformCaption(size_t i) { return ""; }
@@ -565,6 +566,7 @@ public:
 	void VariationSpinBoxValueChanged(double d) override;
 	void FilteredVariations() override;
 	void FillVariationTreeWithCurrentXform() override;
+	void UpdateVariationIcons() override;
 	void FillVariationTreeWithXform(Xform<T>* xform);
 	QIcon MakeVariationIcon(const Variation<T>* var, int iconSize);
 
