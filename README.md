@@ -48,9 +48,9 @@ sudo dpkg -i Fractorium-26.26.10.1.x86_64.deb
 
 - If your system is using rusticl then you need to add this environment variable in `~/.profile` to allow double precision support:
 
-- `export RUSTICL_FEATURES=fp64`
+  - `export RUSTICL_FEATURES=fp64`
 
-- Without it, double precision mode will fail to compile in OpenCL and revert to the CPU renderer. Additionally, some variations such as Elliptic will fail even in single precision mode because they internally use double.
+  - Without it, double precision mode will fail to compile in OpenCL and revert to the CPU renderer. Additionally, some variations such as Elliptic will fail even in single precision mode because they internally use double.
 
 # Building from git
 
