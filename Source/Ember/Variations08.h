@@ -319,7 +319,7 @@ template <typename T>
 class Circle_RandVariation : public ParametricVariation<T>
 {
 public:
-	Circle_RandVariation(T weight = 1.0) : ParametricVariation<T>("circle_rand", eVariationId::VAR_CIRCLE_RAND, weight)
+	Circle_RandVariation(T weight = 1.0) : ParametricVariation<T>("Circle_Rand", eVariationId::VAR_CIRCLE_RAND, weight)
 	{
 		Init();
 	}
@@ -371,7 +371,6 @@ public:
 		   << "\t\treal_t r = sqrt(MwcNext01(mwc));\n"
 		   << "\t\treal_t x = 2 * (floor(MwcNext01(mwc) * sidex * 2 + (real_t)(0.5)) - sidex);\n"
 		   << "\t\treal_t y = 2 * (floor(MwcNext01(mwc) * sidey * 2 + (real_t)(0.5)) - sidey);\n"
-		   << "\n"
 		   << "\t\treal_t ret;\n"
 		   << "\n"
 		   << "\t\tif (HashShadertoy(y, x, seed) < " << density << ")\n"
@@ -406,14 +405,14 @@ protected:
 	{
 		string prefix = Prefix();
 		m_Params.clear();
-		m_Params.push_back(ParamWithName<T>(&m_X, prefix + "circle_rand_x", 10));
-		m_Params.push_back(ParamWithName<T>(&m_Y, prefix + "circle_rand_y", 10));
-		m_Params.push_back(ParamWithName<T>(&m_Size, prefix + "circle_rand_size", 1, eParamType::REAL, 0));
-		m_Params.push_back(ParamWithName<T>(&m_Power, prefix + "circle_rand_power", 1));
-		m_Params.push_back(ParamWithName<T>(&m_Dens, prefix + "circle_rand_density", 1, eParamType::REAL, 0, 1));
-		m_Params.push_back(ParamWithName<T>(&m_Seed, prefix + "circle_rand_seed", 1, eParamType::REAL));
-		m_Params.push_back(ParamWithName<T>(true, &m_SideX, prefix + "circle_rand_side_x"));//Precalc.
-		m_Params.push_back(ParamWithName<T>(true, &m_SideY, prefix + "circle_rand_side_y"));
+		m_Params.push_back(ParamWithName<T>(&m_X, prefix + "Circle_Rand_X", 10));
+		m_Params.push_back(ParamWithName<T>(&m_Y, prefix + "Circle_Rand_Y", 10));
+		m_Params.push_back(ParamWithName<T>(&m_Size, prefix + "Circle_Rand_size", 1, eParamType::REAL, 0));
+		m_Params.push_back(ParamWithName<T>(&m_Power, prefix + "Circle_Rand_power", 1));
+		m_Params.push_back(ParamWithName<T>(&m_Dens, prefix + "Circle_Rand_density", 1, eParamType::REAL, 0, 1));
+		m_Params.push_back(ParamWithName<T>(&m_Seed, prefix + "Circle_Rand_seed", 1, eParamType::REAL));
+		m_Params.push_back(ParamWithName<T>(true, &m_SideX, prefix + "Circle_Rand_side_x"));//Precalc.
+		m_Params.push_back(ParamWithName<T>(true, &m_SideY, prefix + "Circle_Rand_side_y"));
 	}
 
 private:
@@ -430,5 +429,5 @@ private:
 MAKEPREPOSTPARVAR(Gnarly, gnarly, GNARLY)
 MAKEPREPOSTPARVAR(Inkdrop, inkdrop, INKDROP)
 MAKEPREPOSTPARVAR(HexModulus, hex_modulus, HEX_MODULUS)
-MAKEPREPOSTPARVAR(Circle_Rand, circle_rand, CIRCLE_RAND)
+MAKEPREPOSTPARVAR(Circle_Rand, Circle_Rand, CIRCLE_RAND)
 }
