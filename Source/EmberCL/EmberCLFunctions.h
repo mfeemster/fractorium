@@ -123,14 +123,15 @@ static constexpr char HsvToRgbFunctionString[] =
 static constexpr char CalcAlphaFunctionString[] =
 	"static inline real_t CalcAlpha(real_bucket_t density, real_bucket_t gamma, real_bucket_t linrange)\n"//Not the slightest clue what this is doing.//DOC
 	"{\n"
-	"	real_bucket_t frac, alpha, funcval = pow(linrange, gamma);\n"
+	"	real_bucket_t frac, alpha;\n"
 	"\n"
 	"	if (density > 0)\n"
 	"	{\n"
 	"		if (density < linrange)\n"
 	"		{\n"
+	"			real_bucket_t func = density * pow(linrange, gamma - 1);\n"
 	"			frac = density / linrange;\n"
-	"			alpha = (1.0 - frac) * density * (funcval / linrange) + frac * pow(density, gamma);\n"
+	"			alpha = mix(func, pow(density, gamma), frac);\n"
 	"		}\n"
 	"		else\n"
 	"			alpha = pow(density, gamma);\n"
@@ -141,7 +142,6 @@ static constexpr char CalcAlphaFunctionString[] =
 	"	return alpha;\n"
 	"}\n"
 	"\n";
-
 
 /// <summary>
 /// OpenCL equivalent of Renderer::CurveAdjust().
@@ -308,5 +308,4 @@ static constexpr char AtomicString[] =
    "		newVal.realVal = prevVal.realVal + operand;\n"
    "	} while (atomic_cmpxchg((volatile __global atomi*)source, prevVal.intVal, newVal.intVal) != prevVal.intVal);\n"
    "}\n";
-
 }
