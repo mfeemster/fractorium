@@ -534,7 +534,25 @@ public:
 	/// <summary>
 	/// Calculates the alpha.
 	/// Used for gamma correction in final accumulation.
-	/// Not the slightest clue what this is doing.
+	/// I could never figure out what this was doing, so copilot explained it:
+	/// Computes a density-to-opacity mapping that blends a linear response with gamma-corrected density, below a configurable threshold.
+	/// For:
+	///		• d = density
+	/// 	• g = gamma
+	/// 	• R = linrange
+	/// 		the low - density branch is:
+	/// 			alpha = (1 - d / R), dR^ { g - 1 } + (d / R)d ^ g
+	///
+	/// This is a weighted blend between:
+	/// 	• d * R ^ (g - 1), a straight line passing through α = R ^ g at the threshold
+	/// 	• d ^ g, normal gamma / power correction
+	/// 	Above R, it simply uses d ^ g; at or below zero, it uses zero.
+	/// 	The branch is designed to be continuous at R : both the value and derivative match the gamma - corrected branch there.linrange therefore defines a low
+	///		density region where accumulated hits transition smoothly from approximately linear to power law behavior.
+	/// 
+	/// 	In context, GammaCorrection() uses the result as pixel alpha and then uses to scale the pixel color.
+	///		This prevents gamma correction from making sparse, low-density pixels incorrectly bright or transparent.
+	///		CalcAlpha() is essentially an opacity/gamma transfer function, not a separate operation on the RGB data.
 	/// </summary>
 	/// <param name="density">Density</param>
 	/// <param name="gamma">Gamma</param>
@@ -543,16 +561,26 @@ public:
 	static T CalcAlpha(T density, T gamma, T linrange)
 	{
 		T frac, alpha;
-		T funcval = std::pow(linrange, gamma);
 
-		if (density > 0)
+		if (density > 0)//Was there a hit?
 		{
-			if (density < linrange)
+			if (density < linrange)//Below a certain threshold, take special action.
 			{
+				//T funcval = std::pow(linrange, gamma);
+				//frac = density / linrange;
+				//alpha = (T(1.0) - frac) * density * (funcval / linrange) + frac * std::pow(density, gamma);
+				// 
+				//a lerp is:
+				//a + (b - a) * p;
+				//Condensed version since:
+				//	density * (pow(linrange, gamma) / linrange)
+				//	is algebraically the same as
+				//	density * pow(linrange, gamma - 1)
+				T func = density * std::pow(linrange, gamma - 1);
 				frac = density / linrange;
-				alpha = (T(1.0) - frac) * density * (funcval / linrange) + frac * std::pow(density, gamma);
+				alpha = std::lerp(func, std::pow(density, gamma), frac);
 			}
-			else
+			else//Do the usual d^g gamma/power correction.
 				alpha = std::pow(density, gamma);
 		}
 		else
@@ -564,7 +592,9 @@ public:
 	/// <summary>
 	/// Calculates the new RGB and stores in the supplied buffer.
 	/// Used for gamma correction in final accumulation.
-	/// Not the slightest clue what this is doing.
+	/// Copilot says:
+	/// Converts the accumulated raw RGB value into a gamma-corrected, highlight-controlled color.
+	/// It does not gamma-correct here; it adjusts the RGB scale and saturation before the final gamma/background combination.
 	/// </summary>
 	/// <param name="cBuf">The input RGB color buffer 0 - 1</param>
 	/// <param name="ls">Log scaling</param>

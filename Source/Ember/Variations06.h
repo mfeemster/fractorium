@@ -1158,8 +1158,8 @@ public:
 		{
 			T rd = std::log(Sqr(r / m_TempRad));
 			T phi = std::atan2(y, x);
-			tempOut.x = m_Weight * Lerp(x, phi, rd * m_Polarweight);
-			tempOut.y = m_Weight * Lerp(y, r, rd * m_Polarweight);
+			tempOut.x = m_Weight * std::lerp(x, phi, rd * m_Polarweight);
+			tempOut.y = m_Weight * std::lerp(y, r, rd * m_Polarweight);
 		}
 		else if (HitsSquareAroundOrigin(m_St, xy))
 		{
@@ -1249,8 +1249,8 @@ public:
 		   << "\t\t	real_t rd = log(Sqr(r / " << tempRad << "));\n"
 		   << "\t\t	real_t phi = atan2(y, x);\n"
 		   << "\n"
-		   << "\t\t	tempOut.x = " << weight << " * Lerp(x, phi, rd * " << polarweight << ");\n"
-		   << "\t\t	tempOut.y = " << weight << " * Lerp(y, r, rd *   " << polarweight << ");\n"
+		   << "\t\t	tempOut.x = " << weight << " * mix(x, phi, rd * " << polarweight << ");\n"
+		   << "\t\t	tempOut.y = " << weight << " * mix(y, r, rd *   " << polarweight << ");\n"
 		   << "\t\t}\n"
 		   << "\t\telse if (HitsSquareAroundOrigin(" << st << ", &xy))\n"
 		   << "\t\t{\n"
@@ -1298,7 +1298,7 @@ public:
 
 	virtual vector<string> OpenCLGlobalFuncNames() const override
 	{
-		return vector<string> { "Lerp", "Sqr" };
+		return vector<string> { "Sqr" };
 	}
 
 	virtual string OpenCLFuncsString() const override

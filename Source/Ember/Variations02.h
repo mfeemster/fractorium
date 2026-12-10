@@ -2085,8 +2085,8 @@ public:
 		T by = VarFuncs<T>::Fabsmod(m_Fr * y);
 		T oscnapx = VarFuncs<T>::Foscn(m_AmountX, m_Px);
 		T oscnapy = VarFuncs<T>::Foscn(m_AmountY, m_Py);
-		helper.Out.x = -1 + m_Vv2 * Lerp<T>(Lerp<T>(x, VarFuncs<T>::Fosc(x, T(4), m_Px), oscnapx), VarFuncs<T>::Fosc(bx, T(4), m_Px), oscnapx);//Original did a direct assignment to outPoint, which is incompatible with Ember's design.
-		helper.Out.y = -1 + m_Vv2 * Lerp<T>(Lerp<T>(y, VarFuncs<T>::Fosc(y, T(4), m_Py), oscnapy), VarFuncs<T>::Fosc(by, T(4), m_Py), oscnapy);
+		helper.Out.x = -1 + m_Vv2 * std::lerp(std::lerp(x, VarFuncs<T>::Fosc(x, T(4), m_Px), oscnapx), VarFuncs<T>::Fosc(bx, T(4), m_Px), oscnapx);//Original did a direct assignment to outPoint, which is incompatible with Ember's design.
+		helper.Out.y = -1 + m_Vv2 * std::lerp(std::lerp(y, VarFuncs<T>::Fosc(y, T(4), m_Py), oscnapy), VarFuncs<T>::Fosc(by, T(4), m_Py), oscnapy);
 		helper.Out.z = DefaultZ(helper);
 	}
 
@@ -2116,8 +2116,8 @@ public:
 		   << "\t\treal_t oscnapx = Foscn(" << amountX << ", " << px << ");\n"
 		   << "\t\treal_t oscnapy = Foscn(" << amountY << ", " << py << ");\n"
 		   << "\n"
-		   << "\t\tvOut.x = -1 + " << vv2 << " * Lerp(Lerp(x, Fosc(x, 4, " << px << "), oscnapx), Fosc(bx, 4, " << px << "), oscnapx);\n"
-		   << "\t\tvOut.y = -1 + " << vv2 << " * Lerp(Lerp(y, Fosc(y, 4, " << py << "), oscnapy), Fosc(by, 4, " << py << "), oscnapy);\n"
+		   << "\t\tvOut.x = -1 + " << vv2 << " * mix(mix(x, Fosc(x, 4, " << px << "), oscnapx), Fosc(bx, 4, " << px << "), oscnapx);\n"
+		   << "\t\tvOut.y = -1 + " << vv2 << " * mix(mix(y, Fosc(y, 4, " << py << "), oscnapy), Fosc(by, 4, " << py << "), oscnapy);\n"
 		   << "\t\tvOut.z = " << DefaultZCl()
 		   << "\t}\n";
 		return ss.str();
@@ -2125,7 +2125,7 @@ public:
 
 	virtual vector<string> OpenCLGlobalFuncNames() const override
 	{
-		return vector<string> { "Fabsmod", "Fosc", "Foscn", "Lerp" };
+		return vector<string> { "Fabsmod", "Fosc", "Foscn" };
 	}
 
 	virtual void Precalc() override
@@ -5143,8 +5143,8 @@ public:
 		T v2 = -m_CenterY + ny * d2;
 		//Interpolate the two positions by the given phase and
 		//invert the multiplication with scale from before.
-		helper.Out.x = m_Weight * Lerp<T>(u1, u2, m_P) * m_Is;//Original did a direct assignment to outPoint, which is incompatible with Ember's design.
-		helper.Out.y = m_Weight * Lerp<T>(v1, v2, m_P) * m_Is;
+		helper.Out.x = m_Weight * std::lerp(u1, u2, m_P) * m_Is;//Original did a direct assignment to outPoint, which is incompatible with Ember's design.
+		helper.Out.y = m_Weight * std::lerp(v1, v2, m_P) * m_Is;
 		helper.Out.z = DefaultZ(helper);
 	}
 
@@ -5189,16 +5189,11 @@ public:
 		   << "\t\treal_t u2 = fma(nx, d2, " << centerx << ");\n"
 		   << "\t\treal_t v2 = fma(ny, d2, -" << centery << ");\n"
 		   << "\n"
-		   << "\t\tvOut.x = " << weight << " * Lerp(u1, u2, " << p << ") * " << is << ";\n"
-		   << "\t\tvOut.y = " << weight << " * Lerp(v1, v2, " << p << ") * " << is << ";\n"
+		   << "\t\tvOut.x = " << weight << " * mix(u1, u2, " << p << ") * " << is << ";\n"
+		   << "\t\tvOut.y = " << weight << " * mix(v1, v2, " << p << ") * " << is << ";\n"
 		   << "\t\tvOut.z = " << DefaultZCl()
 		   << "\t}\n";
 		return ss.str();
-	}
-
-	virtual vector<string> OpenCLGlobalFuncNames() const override
-	{
-		return vector<string> { "Lerp" };
 	}
 
 	virtual void Precalc() override
@@ -5395,8 +5390,8 @@ public:
 		T y = helper.In.y;
 		T sx = -1 * std::cos(x * m_Fx);
 		T sy = -1 * std::cos(y * m_Fy);
-		T tx = Lerp(helper.In.x, sx, m_Ax);
-		T ty = Lerp(helper.In.y, sy, m_Ay);
+		T tx = std::lerp(helper.In.x, sx, m_Ax);
+		T ty = std::lerp(helper.In.y, sy, m_Ay);
 		helper.Out.x = m_Weight * tx;
 		helper.Out.y = m_Weight * ty;
 		helper.Out.z = DefaultZ(helper);
@@ -5422,8 +5417,8 @@ public:
 		   << "\t\treal_t y = vIn.y;\n"
 		   << "\t\treal_t sx = -1 * cos(x * " << fx << ");\n"
 		   << "\t\treal_t sy = -1 * cos(y * " << fy << ");\n"
-		   << "\t\treal_t tx = Lerp(vIn.x, sx, " << ax << ");\n"
-		   << "\t\treal_t ty = Lerp(vIn.y, sy, " << ay << ");\n"
+		   << "\t\treal_t tx = mix(vIn.x, sx, " << ax << ");\n"
+		   << "\t\treal_t ty = mix(vIn.y, sy, " << ay << ");\n"
 		   << "\t\treal_t tz = vIn.z;\n"
 		   << "\n"
 		   << "\t\tvOut.x = " << weight << " * tx;\n"
@@ -5431,11 +5426,6 @@ public:
 		   << "\t\tvOut.z = " << DefaultZCl()
 		   << "\t}\n";
 		return ss.str();
-	}
-
-	virtual vector<string> OpenCLGlobalFuncNames() const override
-	{
-		return vector<string> { "Lerp" };
 	}
 
 	virtual void Precalc() override

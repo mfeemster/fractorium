@@ -785,19 +785,6 @@ static inline T Zeps(T x) noexcept
 }
 
 /// <summary>
-/// Interpolate a given percentage between two values.
-/// </summary>
-/// <param name="a">The first value to interpolate between.</param>
-/// <param name="b">The secod value to interpolate between.</param>
-/// <param name="p">The percentage between the two values to calculate.</param>
-/// <returns>The interpolated value.</returns>
-template <typename T>
-static inline T Lerp(T a, T b, T p) noexcept
-{
-	return a + (b - a) * p;
-}
-
-/// <summary>
 /// Thin wrapper around calling xmlStrcmp() on an Xml tag to tell
 /// if its name is a given value.
 /// </summary>

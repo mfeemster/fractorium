@@ -91,11 +91,6 @@ FunctionMapper::FunctionMapper()
 			"{\n"
 			"	return x != (real_t)0.0 ? x : EPS;\n"
 			"}\n";
-		s_GlobalMap["Lerp"] =
-			"inline real_t Lerp(real_t a, real_t b, real_t p)\n"
-			"{\n"
-			"	return fma(p, (b - a), a);\n"
-			"}\n";
 		s_GlobalMap["Fabsmod"] =
 			"inline real_t Fabsmod(real_t v)\n"
 			"{\n"
